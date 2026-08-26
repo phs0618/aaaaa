@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>구구단 1분 스피드 챌린지 ⚡</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">구구단 1분 챌린지</span>
+      </div>
+      <div class="header-actions">
+        <div class="high-score-badge" id="headerHighScore">
+          <span class="trophy-icon">👑</span>
+          <span class="score-val" id="topScoreDisplay">0개</span>
+        </div>
+        <button id="soundToggleBtn" class="icon-btn" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Card Container -->
+    <main class="main-card">
+      
+      <!-- 1. START SCREEN -->
+      <section id="startScreen" class="screen active">
+        <div class="hero-section">
+          <div class="hero-badge">60초 스피드 랭킹전</div>
+          <h1 class="hero-title">1분 동안<br><span class="gradient-text">몇 문제나</span> 풀 수 있을까요?</h1>
+          <p class="hero-desc">정확하고 빠르게 구구단을 풀고 자신의 최고 기록과 랭킹 등급에 도전해보세요!</p>
+        </div>
+
+        <!-- Mode / Dan selection -->
+        <div class="settings-box">
+          <label class="setting-label">출제 범위 선택</label>
+          <div class="mode-chips">
+            <button class="mode-chip active" data-mode="all">
+              <span class="chip-title">기본 구구단</span>
+              <span class="chip-sub">2단 ~ 9단 (추천)</span>
+            </button>
+            <button class="mode-chip" data-mode="basic">
+              <span class="chip-title">초급 모드</span>
+              <span class="chip-sub">2단 ~ 5단</span>
+            </button>
+            <button class="mode-chip" data-mode="advanced">
+              <span class="chip-title">상급 모드</span>
+              <span class="chip-sub">6단 ~ 9단</span>
+            </button>
+            <button class="mode-chip" data-mode="master">
+              <span class="chip-title">19단 마스터</span>
+              <span class="chip-sub">11단 ~ 19단</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Best Records preview -->
+        <div class="record-card">
+          <div class="record-item">
+            <span class="record-label">역대 최고 기록</span>
+            <span class="record-value" id="startBestScore">0 문제</span>
+          </div>
+          <div class="record-divider"></div>
+          <div class="record-item">
+            <span class="record-label">최고 정확도</span>
+            <span class="record-value" id="startBestAccuracy">0%</span>
+          </div>
+        </div>
+
+        <button id="startBtn" class="btn-primary start-btn">
+          <span>챌린지 시작하기</span>
+          <span class="btn-arrow">➔</span>
+        </button>
+      </section>
+
+      <!-- 2. GAME SCREEN -->
+      <section id="gameScreen" class="screen">
+        <!-- Live Status Bar -->
+        <div class="game-status-bar">
+          <!-- Timer -->
+          <div class="timer-box" id="timerBox">
+            <div class="timer-icon">⏱️</div>
+            <div class="timer-text">
+              <span class="timer-num" id="timeLeft">60</span><span class="timer-unit">초</span>
+            </div>
+          </div>
+
+          <!-- Score & Combo -->
+          <div class="status-stats">
+            <div class="stat-pill correct-pill">
+              <span class="stat-icon">✓</span>
+              <span class="stat-val" id="liveCorrect">0</span>
+            </div>
+            <div class="stat-pill wrong-pill">
+              <span class="stat-icon">✗</span>
+              <span class="stat-val" id="liveWrong">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Progress Bar -->
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="timeProgressBar"></div>
+        </div>
+
+        <!-- Combo Banner -->
+        <div class="combo-container" id="comboContainer">
+          <div class="combo-badge" id="comboBadge">
+            <span class="combo-fire">🔥</span>
+            <span class="combo-text" id="comboText">3 COMBO!</span>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-container" id="questionCard">
+          <div class="question-meta">
+            <span class="question-num" id="questionCountDisplay">문제 #1</span>
+          </div>
+          <div class="question-expression">
+            <span class="num" id="num1">7</span>
+            <span class="operator">×</span>
+            <span class="num" id="num2">8</span>
+            <span class="equals">=</span>
+            <span class="placeholder-input" id="displayInput">?</span>
+          </div>
+        </div>
+
+        <!-- Input Area for PC / Mobile -->
+        <div class="input-form">
+          <input 
+            type="number" 
+            id="answerInput" 
+            class="real-input" 
+            placeholder="정답 입력 후 Enter" 
+            inputmode="numeric" 
+            autocomplete="off" 
+            autofocus
+          />
+          <button id="submitBtn" class="btn-submit">입력</button>
+        </div>
+
+        <!-- Virtual Keypad (for mobile and touch screen) -->
+        <div class="virtual-keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn action-key" data-key="clear">C</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn action-key backspace-key" data-key="backspace">⌫</button>
+        </div>
+
+        <!-- Recent Answers Stream -->
+        <div class="answer-history-bar" id="historyBar"></div>
+      </section>
+
+      <!-- 3. RESULT SCREEN (MODAL) -->
+      <section id="resultScreen" class="screen">
+        <div class="result-header">
+          <div class="result-badge-container">
+            <div class="rank-badge-icon" id="rankBadgeIcon">🏆</div>
+            <div class="rank-title" id="rankTitle">구구단 마스터</div>
+          </div>
+          <h2 class="result-heading">챌린지 완료!</h2>
+          <div class="new-record-tag hidden" id="newRecordTag">🎉 최고 기록 갱신!</div>
+        </div>
+
+        <!-- Main Score Highlight -->
+        <div class="final-score-box">
+          <div class="score-metric">
+            <span class="metric-label">맞힌 문제 수</span>
+            <div class="metric-number">
+              <span class="big-score" id="finalCorrectCount">0</span>
+              <span class="unit">개</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Stat Grid -->
+        <div class="stats-grid">
+          <div class="grid-card">
+            <span class="g-label">정답률</span>
+            <span class="g-value highlight" id="finalAccuracy">100%</span>
+          </div>
+          <div class="grid-card">
+            <span class="g-label">풀이 속도</span>
+            <span class="g-value" id="finalSpeed">1.2초/문제</span>
+          </div>
+          <div class="grid-card">
+            <span class="g-label">최대 콤보</span>
+            <span class="g-value fire" id="finalMaxCombo">0회</span>
+          </div>
+          <div class="grid-card">
+            <span class="g-label">오답 수</span>
+            <span class="g-value wrong-text" id="finalWrongCount">0개</span>
+          </div>
+        </div>
+
+        <!-- Incorrect Notes Section -->
+        <div class="wrong-notes-section" id="wrongNotesSection">
+          <div class="notes-header">
+            <h3>📝 오답 복습 노트</h3>
+            <span class="notes-count" id="wrongNotesCount">0개</span>
+          </div>
+          <div class="wrong-list" id="wrongList">
+            <!-- Wrong answers dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="result-actions">
+          <button id="retryBtn" class="btn-primary btn-retry">
+            <span>다시 도전하기</span>
+            <span class="btn-icon">🔄</span>
+          </button>
+          <button id="shareBtn" class="btn-secondary btn-share">
+            <span>결과 복사하기</span>
+            <span class="btn-icon">📋</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>💡 Tip: 키보드 숫자키와 <strong>Enter</strong>키를 누르면 가장 빠르게 풀 수 있습니다!</p>
+    </footer>
+  </div>
+
+  <!-- Countdown 3, 2, 1 Overlay -->
+  <div class="countdown-overlay" id="countdownOverlay">
+    <div class="countdown-circle">
+      <span class="countdown-num" id="countdownNumber">3</span>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastMessage">기록이 클립보드에 복사되었습니다!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
